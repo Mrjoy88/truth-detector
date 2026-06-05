@@ -1,21 +1,25 @@
 'use client';
 import { useState, useEffect } from 'react';
 
-const ADMIN_KEY = 'admin2026';
-
 export default function AdminPage() {
   const [loggedIn, setLoggedIn] = useState(false);
   const [pwd, setPwd] = useState('');
   const [settings, setSettings] = useState<Record<string,string>>({});
   const [stats, setStats] = useState<any>({});
   const [saving, setSaving] = useState(false);
+  const [loginError, setLoginError] = useState('');
 
   useEffect(() => { if (loggedIn) {
     fetch('/api/admin').then(r=>r.json()).then(setSettings);
     fetch('/api/admin/stats').then(r=>r.json()).then(setStats);
   }}, [loggedIn]);
 
-  const login = () => { if (pwd === ADMIN_KEY) setLoggedIn(true); else alert('密码错误'); };
+  const login = async () => {
+    setLoginError('');
+    const res = await fetch('/api/admin/auth', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ password: pwd }) });
+    const data = await res.json();
+    if (data.success) { setLoggedIn(true); } else { setLoginError('密码错误'); }
+  };
 
   const save = async () => {
     setSaving(true);
@@ -38,7 +42,7 @@ export default function AdminPage() {
             className="w-full px-4 py-3 bg-gray-50 rounded-xl text-sm mb-4 focus:outline-none focus:ring-2 focus:ring-[#DC3E3E]/20 text-gray-800"
             onKeyDown={e=>e.key==='Enter'&&login()}/>
           <button onClick={login} className="w-full py-3 bg-[#DC3E3E] text-white rounded-xl text-sm font-medium">进入后台</button>
-          <p className="text-xs text-gray-400 mt-4 text-center">默认密码: admin2026</p>
+          {loginError && <p className="text-xs text-red-500 mt-2 text-center">{loginError}</p>}
         </div>
       </main>
     );

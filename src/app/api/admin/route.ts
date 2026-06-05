@@ -3,7 +3,10 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'fs';
 import { join } from 'path';
 
 const SETTINGS_FILE = join(process.cwd(), 'data', 'settings.json');
-const ADMIN_PWD = 'admin2026';
+function getAdminPassword(): string {
+  const data = read();
+  return data.adminPassword || 'admin2026';
+}
 
 function read(): Record<string,string> {
   if (!existsSync(SETTINGS_FILE)) return {};
@@ -23,7 +26,7 @@ export async function GET() {
 // POST — save settings (requires admin key)
 export async function POST(req: NextRequest) {
   const body = await req.json();
-  if (body.adminKey !== ADMIN_PWD) {
+  if (body.adminKey !== getAdminPassword()) {
     return NextResponse.json({ error: '无权限' }, { status: 403 });
   }
   const { adminKey, ...settings } = body;

@@ -10,5 +10,6 @@
   "freeAudioLimit": "1",
   "freeVideoLimit": "1",
   "visionModel": "moonshot-v1-vision",
-  "visionApiKey": "sk-2Avbh9A3powvMBdEy7ihzjRTAL5EQsS6RlQyRGQYc9chMcSj"
+  "visionApiKey": "sk-2Avbh9A3powvMBdEy7ihzjRTAL5EQsS6RlQyRGQYc9chMcSj",
+  "adminPassword": "admin2026"
 }
