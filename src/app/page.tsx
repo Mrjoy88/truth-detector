@@ -149,7 +149,7 @@ export default function Home() {
           <div className="flex items-center gap-2">
             <button onClick={() => setDark(!dark)} className="text-sm px-2 py-1 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-700 transition-colors" title="切换深色模式">{dark ? '☀️' : '🌙'}</button>
             <a href="/admin" className="text-xs text-gray-400 hover:text-[#DC3E3E] transition-colors hidden sm:inline">⚙ 后台</a>
-            <a href="https://afdian.com" target="_blank" rel="noopener noreferrer"
+            <a href="https://afdian.com/a/zhenzhi" target="_blank" rel="noopener noreferrer"
                className="px-3 sm:px-5 py-2 sm:py-2.5 bg-[#DC3E3E] text-white rounded-xl text-xs sm:text-sm font-medium hover:bg-[#C53030] transition-colors whitespace-nowrap">升级 Pro</a>
           </div>
         </div>
