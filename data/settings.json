@@ -1,0 +1,14 @@
+{
+  "apiKey": "sk-675da4aa05a54b649b9fd35777712580",
+  "apiBase": "https://api.deepseek.com/v1",
+  "contactEmail": "8768033@qq.com",
+  "siteName": "真知",
+  "afdianUrl": "https://afdian.com",
+  "freeTextLimit": "1",
+  "freeUrlLimit": "1",
+  "freeImageLimit": "1",
+  "freeAudioLimit": "1",
+  "freeVideoLimit": "1",
+  "visionModel": "moonshot-v1-vision",
+  "visionApiKey": "sk-2Avbh9A3powvMBdEy7ihzjRTAL5EQsS6RlQyRGQYc9chMcSj"
+}
