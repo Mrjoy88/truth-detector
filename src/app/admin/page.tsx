@@ -10,9 +10,12 @@ export default function AdminPage() {
   const [saving, setSaving] = useState(false);
   const [loginError, setLoginError] = useState('');
 
+  const [orders, setOrders] = useState<any[]>([]);
+
   useEffect(() => { if (loggedIn) {
     fetch('/api/admin').then(r=>r.json()).then(setSettings);
     fetch('/api/admin/stats').then(r=>r.json()).then(setStats);
+    fetch('/api/webhook/afdian').then(r=>r.json()).then(setOrders).catch(()=>{});
   }}, [loggedIn]);
 
   const login = async () => {
@@ -81,6 +84,25 @@ export default function AdminPage() {
           </div>
           {stats.lastDetection && <p className="text-xs text-gray-400 mt-3">最近一次检测：{new Date(stats.lastDetection).toLocaleString('zh-CN')}</p>}
         </div>
+
+        {/* 付费记录 */}
+        {orders.length > 0 && (
+          <div className="bg-white rounded-xl border border-gray-100 p-6">
+            <h2 className="font-semibold text-gray-900 mb-1">💰 付费记录</h2>
+            <p className="text-xs text-gray-400 mb-4">爱发电 Webhook 自动推送的订单</p>
+            <div className="space-y-2">
+              {orders.map((o: any, i: number) => (
+                <div key={i} className="flex items-center justify-between py-2 px-3 bg-gray-50 rounded-lg">
+                  <div>
+                    <span className="text-sm font-medium text-gray-900">¥{o.amount}</span>
+                    <span className="text-xs text-gray-400 ml-3">{o.planTitle || '赞助'}</span>
+                  </div>
+                  <span className="text-xs text-gray-400">{new Date(o.receivedAt).toLocaleString('zh-CN')}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* API 配置 */}
         <div className="bg-white rounded-xl border border-gray-100 p-6">
