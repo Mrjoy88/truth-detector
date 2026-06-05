@@ -126,6 +126,28 @@ export async function POST(request: NextRequest) {
       { role: 'system', content: DETECTION_PROMPT },
     ];
 
+    // Model selection based on type + tier (using admin panel settings)
+    const proModel = s[`${type}Pro_model`] || '';
+    const proKey = s[`${type}Pro_key`] || '';
+    const budgetModel = s[`${type}Budget_model`] || '';
+
+    let apiUrl = `${config.base}/chat/completions`;
+    let apiKey = config.key;
+    let model = 'deepseek-chat';
+
+    if (isPro && proKey && proModel) {
+      apiKey = proKey;
+      model = proModel;
+      if (proModel.toLowerCase().includes('gpt') || proModel.toLowerCase().includes('openai'))
+        apiUrl = 'https://api.openai.com/v1/chat/completions';
+      else if (proModel.toLowerCase().includes('claude'))
+        apiUrl = 'https://api.anthropic.com/v1/messages';
+      else
+        apiUrl = `${config.base}/chat/completions`;
+    } else if (budgetModel) {
+      model = budgetModel;
+    }
+
     // Image handling: use vision if Pro tier with vision-capable model (GPT/Claude)
     const hasVision = isPro && image && (model.toLowerCase().includes('gpt') || model.toLowerCase().includes('claude') || model.toLowerCase().includes('vision') || model.toLowerCase().includes('vl'));
 
@@ -142,31 +164,6 @@ export async function POST(request: NextRequest) {
       messages.push({ role: 'user', content: `请分析以下内容：\n\n${enhancedText}` });
     } else {
       messages.push({ role: 'user', content: `请分析以下内容：\n\n${inputText}` });
-    }
-
-    // Model selection based on type + tier (using admin panel settings)
-    const modelKey = isPro ? `${type}Pro` : `${type}Budget`;
-    const proModel = s[`${type}Pro_model`] || '';
-    const proKey = s[`${type}Pro_key`] || '';
-    const budgetModel = s[`${type}Budget_model`] || '';
-
-    let apiUrl = `${config.base}/chat/completions`;
-    let apiKey = config.key;
-    let model = 'deepseek-chat';
-
-    if (isPro && proKey && proModel) {
-      // Use Pro model with its own API key
-      apiKey = proKey;
-      model = proModel;
-      // Determine endpoint from model name
-      if (proModel.toLowerCase().includes('gpt') || proModel.toLowerCase().includes('openai'))
-        apiUrl = 'https://api.openai.com/v1/chat/completions';
-      else if (proModel.toLowerCase().includes('claude'))
-        apiUrl = 'https://api.anthropic.com/v1/messages';
-      else
-        apiUrl = `${config.base}/chat/completions`;
-    } else if (budgetModel) {
-      model = budgetModel;
     }
 
     const response = await fetch(apiUrl, {
