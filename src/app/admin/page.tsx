@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 export default function AdminPage() {
   const [loggedIn, setLoggedIn] = useState(false);
   const [pwd, setPwd] = useState('');
+  const [adminKey, setAdminKey] = useState('');
   const [settings, setSettings] = useState<Record<string,string>>({});
   const [stats, setStats] = useState<any>({});
   const [saving, setSaving] = useState(false);
@@ -18,7 +19,7 @@ export default function AdminPage() {
     setLoginError('');
     const res = await fetch('/api/admin/auth', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ password: pwd }) });
     const data = await res.json();
-    if (data.success) { setLoggedIn(true); } else { setLoginError('密码错误'); }
+    if (data.success) { setLoggedIn(true); setAdminKey(pwd); } else { setLoginError('密码错误'); }
   };
 
   const save = async () => {
@@ -26,7 +27,7 @@ export default function AdminPage() {
     const res = await fetch('/api/admin', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ adminKey: ADMIN_KEY, ...settings }),
+      body: JSON.stringify({ adminKey: adminKey, ...settings }),
     });
     const data = await res.json();
     alert(data.success ? '✅ 保存成功！' : '❌ 保存失败: ' + (data.error || ''));
